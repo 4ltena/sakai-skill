@@ -4,13 +4,14 @@ description: >-
   近畿圏を舞台とする近代日本文学の現地調査レポート、A5文学ガイドブック、短編読解レポートを、
   sakai の評価基準に基づいて設計・調査・執筆・組版・点検するスキル。
   作品本文の精読、現地踏査と写真記録、古地図・現代地図の照合、imozuru 方式の書籍・一次資料探索を統合し、
-  学者風の難解な用語を避けた「少しハイレベルな学生の考察」と適切な和語・漢語の使い分け（yomiyasu 等の日本語推敲スキル群を統合）、
+  学者風の難解語を避けた「少しハイレベルな学生の考察」と適切な和語・漢語の使い分け（yomiyasu・natural-japanese・tsuzuri・humanizer-ja・textlint 等の主流日本語推敲ルールを統合）、
+  yomiyasu 方式の3段階機械検査（lint・前後差分と意味変化/硬化/慎重表現の run・提出前の verify ハッシュ照合）、
   過剰な多色やネオン系を抑えた落ち着いた配色とファイル名・作成者メタデータ・タイムスタンプ管理（homework-glowup を統合）まで一貫して行う。
 ---
 
 # sakai-skill
 
-`sakai` の文学研究課題（学年末レポート・文学ガイドブック・短編読解レポート）において、最高評価（三重○・二重○）を満たす論証設計・現地調査と書籍資料の統合・引用と典拠の明示・日本語表現の推敲・提出物仕上げを一貫して行うスキル。
+`sakai` の文学研究課題（学年末レポート・文学ガイドブック・短編読解レポート）において、最高評価（三重○・二重○）を満たす論証設計・現地調査と書籍資料の統合・引用と典拠の明示・日本語表現の推敲と前後差分検査・提出物仕上げを一貫して行うスキル。
 
 ## 1. 基本原則
 
@@ -56,20 +57,22 @@ description: >-
 - 図・地図・写真には通し番号付きキャプション（`図1 …`）と出典注記を付け、通常の本文・見出しは左揃えを基本とする。
 - 注の先頭には必ず**使用テキスト（底本・初出）**を置き、書籍（奥付確認）とWeb（閲覧日必須）の指定書式を守り、元のテキストと一字一句・ページ番号を照合する。
 
-### 手順4: 日本語表現と和語・漢語の推敲（日本語推敲スキル群の統合）
-草稿を上から初見の読み手として通読し、[prose-refinement.md](./references/prose-refinement.md) の規則で1か所ずつ推敲する。
-- **意味保持の6点確認**：主題・認否・動作主（作者／語り手「私」／報告者自身の区別）・限定条件・断定と推量の強さ・固有名詞や数値を変えない。
-- **難解語の回避と和語・漢語の使い分け**：学者風の難解な批評術語、助詞を落とした漢字の塊、中身のない硬い漢語（`多角的`、`包括的`、`当該` 等）、官庁調の名詞化（`〜の実施により可能となる` 等）、不自然な連用形名詞（`結果の確かめ`）を避ける。定着した標準漢語（`確認する`、`比較する`、`初出` 等）で骨組みを保ちつつ、人物の動きや現地の身体感覚にはしなやかな和語（`握りしめる`、`歩き直す`、`照らし合わせる` 等）を使う。
-- **曖昧語・AI調表現の整理と文芸的熟語の許容**：「独特の雰囲気」等の曖昧語やAI調の比喩動詞（「刺さる」「解像度」等）・定型の前置きは具体化する。一方、対象が小説作品の読解と感想であるため、作風・人物像・読後感を表す一般的な文芸的熟語（`美学`、`宿命`、`凝縮`、`冷徹`、`余韻` 等）は根拠と合っていれば無理に削らず許容する。
-- **文体・読点・否定対比**：常体「だ・である」統一、話し言葉の排除、補助動詞・形式名詞のひらがな化、短い主語・主題直後の不要読点（「私は、」「本作は、」）の削除、不要な否定対比の整理と「なく」直後の読点削除を行う。
+### 手順4: 日本語表現と和語・漢語の推敲（主流の日本語推敲スキル群の統合）
+推敲前の草稿に対して一度 `lint` を実行したあと、上から初見の読み手として通読し、[prose-refinement.md](./references/prose-refinement.md) の規則で正規表現の一括置換を使わず1か所ずつ推敲する。
+- **意味保持の6点確認（`yomiyasu`・`natural-japanese`）**：主題・認否・動作主（作者／語り手「私」／報告者自身の区別）・限定条件・断定と推量の強さ・固有名詞や数値・引用文字列を変えない。
+- **難解語の回避と和語・漢語の使い分け（`yomiyasu`・`textlint`）**：学者風の難解な批評術語、助詞を落とした漢字の連続、中身のない硬い漢語（`多角的`、`包括的`、`当該` 等）、官庁調の名詞化増殖、不自然な他動詞連用形名詞（`結果の確かめ`）を避ける。定着した標準漢語（`確認する`、`比較する`、`初出` 等）で骨組みを保ちつつ、人物の動きや現地の感覚にはしなやかな和語（`握りしめる`、`歩き直す`、`照らし合わせる` 等）を使い、地の文の漢字率を25〜38%前後に保つ。
+- **一文ごとの文機能と連接・AI構造癖の解消（`tsuzuri`・`humanizer-ja`）**：各段落で主張の「核」と根拠の「衛星」を対応させ、`さらに`・`また`・`これにより` の機械的連打や受身の連続、予定調和な感想結論を排する。
+- **曖昧語・AI調表現の整理と文芸的熟語の許容**：「独特の雰囲気」等の曖昧語やAI調の比喩動詞・直訳調（`calque`）・ら抜き言葉・短い主語直後の読点（「私は、」）・「なく、」の読点を整える。一方、小説の作風や読後感を表す文芸的熟語（`美学`、`宿命`、`凝縮`、`冷徹`、`余韻` 等）は根拠と合っていれば無理に削らず保持する。
 
-### 手順5: 機械点検・描画ページの目視・メタデータ最終確認
-1. 原稿（`.md` / `.txt`）または組版済みファイル（`.docx`）に対して [check_draft.py](./scripts/check_draft.py) を実行する。
+### 手順5: 3段階の機械検査（`lint` / `run` / `verify`）・描画目視・メタデータ最終確認
+[inspection-guide.md](./references/inspection-guide.md) に従い、[check_draft.py](./scripts/check_draft.py) で推敲前後の検査とハッシュ照合を行う。
+1. **前後差分・意味変化リスク・硬化・慎重表現の検査（`run`）**：推敲前（`--source`）と最終稿（`--final`）、必要に応じ調査メモ（`--material`）を比較する。候補件数を0件にするための過剰な書き換えは行わず、手直しは原則1回までとして再実行する。
    ```bash
-   python3 <path-to-sakai-skill>/scripts/check_draft.py <target.md_or_docx>
+   python3 <path-to-sakai-skill>/scripts/check_draft.py run --source before.md --final final.md --material notes.md
+   python3 <path-to-sakai-skill>/scripts/check_draft.py verify --final final.md
    ```
-2. PDFやWordに出力した場合は**描画された全ページを目視確認**し（禁則処理、字下げ、引用ブロック、番号付き図表キャプションの位置・重なり、ネオン系や過剰な色使いの有無）、保存後のファイルを再度開いて作成者メタデータとタイムスタンプを検証する。
-3. [pre-submission-checklist.md](./references/pre-submission-checklist.md) と作業用の `verification-checklist.md` を埋め、作業用ファイルを提出物から除外して完了報告する（このスキル単独で提出や外部公開は行わない）。
+2. **組版済みファイルの検査と描画目視**：`.docx` は `check_draft.py lint report.docx` で有彩色数・ネオン系・作成者メタデータ・タイムスタンプも点検し、PDFやWordの**描画された全ページを目視確認**したうえで、保存後ファイルを再読込してメタデータとタイムスタンプを検証する。
+3. [pre-submission-checklist.md](./references/pre-submission-checklist.md) と作業用の `verification-checklist.md` を埋め、作業用ファイルや `.sakai-check/` を提出物から除外して完了報告する（このスキル単独で提出や外部公開は行わない）。
 
 ## 3. リファレンス・テンプレート・スクリプト一覧
 
@@ -77,7 +80,8 @@ description: >-
 - [fieldwork-and-argument.md](./references/fieldwork-and-argument.md): 「少しハイレベルな学生の考察」水準、5段階の論証構造、現地調査の4視点、地図・古地図の3原則、結果・考察・感想の分離
 - [imozuru-research.md](./references/imozuru-research.md): `imozuru` から統合した論点設定、芋づる式6方向の文献探索、一次出典への遡及、反証確認、原文との逐語照合手順
 - [citation-and-layout.md](./references/citation-and-layout.md): 直接引用・ブロック引用・間接引用の書式、自説への接続型、落ち着いたトーンでの視覚区別、注・参考文献の記載法
-- [prose-refinement.md](./references/prose-refinement.md): `sakai` 指導方針と `yomiyasu`・`document-style-ja`・`japanese-writing-refine` を統合した難解語回避、和語・漢語の使い分け、6点言い直しテスト、読点・AI調表現・文芸的熟語ルール
+- [prose-refinement.md](./references/prose-refinement.md): `sakai` 指導方針と主流の日本語推敲スキル・ルール群（`yomiyasu`・`natural-japanese`・`tsuzuri`・`humanizer-ja`・`textlint`）を統合した難解語回避、和語・漢語の使い分け、文機能と連接、6点言い直しテスト、文芸的熟語ルール
+- [inspection-guide.md](./references/inspection-guide.md): `yomiyasu` の検査機構を統合した3段階検査（`lint` / `run` / `verify`）の手順、意味変化リスク・文体硬化・慎重表現・読点増加の見方、`yomiyasu_check.py` 本体との連携法
 - [pre-submission-checklist.md](./references/pre-submission-checklist.md): 提出直前のセルフチェックリスト
 - [verification-checklist.md](./templates/verification-checklist.md): 提出物と分離して確認方法・根拠を記録する作業用検証シート
-- [check_draft.py](./scripts/check_draft.py): 原稿（`.md` / `.txt`）および Word 文書（`.docx`）の0点回避・文字数・和語漢語/難解語・配色・メタデータ点検スクリプト（Python 3.10+ 標準ライブラリのみ）
+- [check_draft.py](./scripts/check_draft.py): 原稿（`.md` / `.txt`）および Word 文書（`.docx`）の `lint`・推敲前後差分 `run`・提出直前ハッシュ照合 `verify` スクリプト（Python 3.10+ 標準ライブラリのみ）

@@ -1,4 +1,6 @@
 /.project-notes/
+/.sakai-check/
+/.yomiyasu/
 .DS_Store
 __pycache__/
 *.pyc
