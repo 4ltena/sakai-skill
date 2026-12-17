@@ -152,7 +152,10 @@ NUMBER_TOKEN_RE = re.compile(
     r"|[一二三四五六七八九十百千]+(?:年|月|日|丁|間|尺|寸|軒|冊)"
 )
 NEGATION_RE = re.compile(r"(ない|なかっ|ず|ぬ|ではなく|ではない|ありません|ません)")
-AI_AGENT_NAME_RE = re.compile(r"\b(claude|codex|chatgpt|openai|anthropic|gemini|antigravity|copilot|cursor)\b", re.I)
+AI_AGENT_NAME_RE = re.compile(
+    r"\b(claude|codex|chatgpt|openai|anthropic|gemini|antigravity|copilot|cursor|python-docx)\b",
+    re.I,
+)
 KANJI_CHAR_RE = re.compile(r"[一-龥々〆ヵヶ]")
 CONNECTIVE_HEAD_RE = re.compile(r"^(さらに|また|これにより|そして|加えて)、")
 
@@ -331,7 +334,13 @@ def analyze_markdown_text(text: str) -> LintReport:
             continue
 
         stripped = raw.strip()
-        if not stripped or stripped.startswith("|") or stripped.startswith("---"):
+        if (
+            not stripped
+            or stripped.startswith("|")
+            or stripped.startswith("---")
+            or stripped.startswith("<!--")
+            or stripped.startswith("![")
+        ):
             continue
 
         if in_notes:
@@ -804,16 +813,14 @@ def inspect_docx(path: pathlib.Path, max_colors: int = 3, allow_neon: bool = Fal
             modified_raw = core_root.findtext("dcterms:modified", default="", namespaces=ns)
 
             print("\n[メタデータ・タイムスタンプ]")
-            print(f"  - creator       : {creator or '(未設定)'}")
-            print(f"  - lastModifiedBy: {last_mod_by or '(未設定)'}")
+            print(f"  - creator       : {creator or '(空欄：利用者あと入力用)'}")
+            print(f"  - lastModifiedBy: {last_mod_by or '(空欄：利用者あと入力用)'}")
             print(f"  - created       : {created_raw or '(未設定)'}")
             print(f"  - modified      : {modified_raw or '(未設定)'}")
 
-            if not creator:
-                warnings.append("[metadata] creator（作成者）が空です。確認済みの人間の氏名を設定してください。")
             for field_name, field_val in (("creator", creator), ("lastModifiedBy", last_mod_by)):
                 if AI_AGENT_NAME_RE.search(field_val):
-                    errors.append(f"[metadata] {field_name} に AI エージェント／モデル名が含まれています: {field_val}")
+                    errors.append(f"[metadata] {field_name} に AI エージェント名またはツール既定名が含まれています: {field_val}")
 
             created_dt = parse_iso_utc(created_raw)
             modified_dt = parse_iso_utc(modified_raw)

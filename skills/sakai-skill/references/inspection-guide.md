@@ -45,7 +45,26 @@ python3 <path-to-sakai-skill>/scripts/check_draft.py run --final draft_final.md 
 python3 <path-to-sakai-skill>/scripts/check_draft.py verify --final draft_final.md
 ```
 
-1行目に `OK: ハッシュが記録と合いました` と表示され、2行目に状態行（`sakai-check: verified sha256=...`）が出力されれば照合完了となる。
+### モードD: 参考画像の埋め込みと編集可能な Word（`.docx`）組版出力（`build_docx.py`）
+`verify` を通過した最終稿 Markdown から、後から利用者が学年・コース・番号・氏名を入力できる編集可能な Word 文書（`.docx`）を生成する。Python 3.10 以上の標準ライブラリのみで動作し、PNG / JPEG 画像の元画素と縦横比を保った埋め込み（未添付箇所は自動で灰色仮枠にフォールバック）、落ち着いた濃紺アクセント（`#1E3A5F`）付きの引用左罫線、クリーンな作成者メタデータ（既定は空欄 `""`）、タイムスタンプ整合（内部 `modified` と `mtime` の一致、新規作成時のみ約30分前＋微小ずれの `created` 設定、既存 `.docx` 上書き時は既存 `created` 保持）を一括で行う。
+
+```bash
+# 既定：A4学年末レポート判、1頁目に「○年○○○○コース△番　氏名」、creator 空欄
+python3 <path-to-sakai-skill>/scripts/build_docx.py draft_final.md -o report.docx
+
+# A5文学ガイドブック判（14.8cm × 21.0cm）で出力する場合（---page--- で改頁可）
+python3 <path-to-sakai-skill>/scripts/build_docx.py guidebook_final.md -o guidebook.docx --format guidebook
+
+# 利用者から所属・氏名が明示指定されている場合のみ引数で設定可
+python3 <path-to-sakai-skill>/scripts/build_docx.py draft_final.md -o report.docx \
+  --affiliation "4年○○○○コース1番　○○○○" --author "○○○○"
+```
+
+Markdown 原稿内の画像指定は以下の両方に対応する。
+- **実画像の埋め込み**：`![図1　キャプション文](images/map.png)`（2行連続で `![左](photo1.jpg)` と `![右](photo2.jpg)` を書き直後に `図2　共通キャプション` を置くと、左右2列の比較写真として自動配置される）
+- **未添付時の灰色仮枠**：` ```text ` コードブロック内に仮枠説明を書き（`---` で区切ると左右2列仮枠）、直後の行に `図1　キャプション文` を置くと、`#E5E7EB` 塗り＋`#6B7280` 枠線の仮画像枠として組版される。
+
+出力後は必ず `python3 <path-to-sakai-skill>/scripts/check_draft.py lint report.docx` を実行し、メタデータ・配色・タイムスタンプに警告がないことを確認する。
 
 ---
 
