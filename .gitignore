@@ -1,0 +1,4 @@
+/.project-notes/
+.DS_Store
+__pycache__/
+*.pyc
